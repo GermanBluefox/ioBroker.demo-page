@@ -62,5 +62,10 @@
     "Links in the menu": "Links im Menü",
     "Footer": "Fußzeile",
     "Picture": "Bild",
-    "With a picture for every step (2 to 4 steps) the section walks through the steps while scrolling": "Hat jeder Schritt ein Bild (2 bis 4 Schritte), zeigt der Abschnitt die Schritte beim Scrollen nacheinander"
+    "With a picture for every step (2 to 4 steps) the section walks through the steps while scrolling": "Hat jeder Schritt ein Bild (2 bis 4 Schritte), zeigt der Abschnitt die Schritte beim Scrollen nacheinander",
+    "Statistics": "Statistik",
+    "Counting": "Zählung",
+    "Web instance that serves the page": "Web-Instanz, die die Seite ausliefert",
+    "stats_hint": "Die Seite meldet Aufrufe, Live-Ansichten und Downloads an die gewählte Web-Instanz. Ohne Cookies und ohne gespeicherte IP-Adressen: Für die Besucher pro Tag werden IP-Adresse und Browser mit einem täglich neuen Zufallsschlüssel nur im Speicher gehasht und um Mitternacht verworfen.",
+    "stats_web_help": "Alle zählt auf jeder Web-Instanz"
 }

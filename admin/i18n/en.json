@@ -62,5 +62,10 @@
     "Links in the menu": "Links in the menu",
     "Footer": "Footer",
     "Picture": "Picture",
-    "With a picture for every step (2 to 4 steps) the section walks through the steps while scrolling": "With a picture for every step (2 to 4 steps) the section walks through the steps while scrolling"
+    "With a picture for every step (2 to 4 steps) the section walks through the steps while scrolling": "With a picture for every step (2 to 4 steps) the section walks through the steps while scrolling",
+    "Statistics": "Statistics",
+    "Counting": "Counting",
+    "Web instance that serves the page": "Web instance that serves the page",
+    "stats_hint": "The page reports page calls, live views and downloads to the chosen web instance. No cookies and no stored IP addresses: for the visitors per day the IP address and the browser are hashed with a random key of the day, only in memory, and dropped at midnight.",
+    "stats_web_help": "All counts on every web instance"
 }
