@@ -297,6 +297,42 @@
                     ]
                 }
             }
+        },
+        "_stats": {
+            "type": "panel",
+            "label": "Statistics",
+            "items": {
+                "_statsReport": {
+                    "type": "iframeSendTo",
+                    "command": "statsHtml",
+                    "reloadOnShow": true,
+                    "lazyLoad": "eager",
+                    "style": { "height": "calc(100vh - 300px)", "minHeight": "480px" },
+                    "xs": 12, "sm": 12, "md": 12, "lg": 12, "xl": 12
+                },
+                "_statsHeader": {
+                    "type": "header",
+                    "text": "Counting",
+                    "size": 4,
+                    "newLine": true,
+                    "xs": 12, "sm": 12, "md": 12, "lg": 12, "xl": 12
+                },
+                "_statsHint": {
+                    "type": "staticText",
+                    "text": "stats_hint",
+                    "xs": 12, "sm": 12, "md": 12, "lg": 12, "xl": 12
+                },
+                "webInstance": {
+                    "type": "instance",
+                    "adapter": "web",
+                    "all": true,
+                    "short": true,
+                    "label": "Web instance that serves the page",
+                    "help": "stats_web_help",
+                    "newLine": true,
+                    "xs": 12, "sm": 12, "md": 6, "lg": 4, "xl": 4
+                }
+            }
         }
     }
 }
