@@ -6,6 +6,7 @@
  */
 (function () {
     const CONFIG_URL = '../demo-page.0/config.json';
+    const STATS_URL = 'stats';
     const LANG_KEY = 'demo-page.lang';
     const LANGUAGES = ['de', 'en'];
     /** The anchor of the section with all demos */
@@ -265,6 +266,24 @@
     /** A real address, so that a live view can be shared and opened in a new tab */
     function liveUrl(demo) {
         return `?live=${encodeURIComponent(demo.id)}`;
+    }
+
+    /**
+     * Counts a page call, a live view or a download for the statistics of the admin. Only the event goes to
+     * the server: no cookie, nothing stored in the browser. A blocked or failed call never disturbs the page.
+     *
+     * @param {'open' | 'view' | 'download'} event
+     * @param {string} [id] the demo or the file
+     */
+    function track(event, id) {
+        try {
+            const body = JSON.stringify(id ? { e: event, id } : { e: event });
+            if (!navigator.sendBeacon?.(STATS_URL, body)) {
+                fetch(STATS_URL, { method: 'POST', body, keepalive: true, credentials: 'omit' }).catch(() => {});
+            }
+        } catch {
+            // statistics are not worth an error
+        }
     }
 
     /** Changes the view without loading the page again */
@@ -1320,7 +1339,9 @@
         const notes = ADAPTER_NOTES[language];
         const project = setup.name;
         const projectFile = setup.kind === 'home3d' ? `${project}.json` : `${project}.zip`;
-        const extra = demo.tags.filter(tag => tag !== 'vis-2' && tag !== 'home3d');
+        // adapters the first step names already (web, and vis-2 or home3d) are not listed again
+        const named = ['web', setup.kind === 'home3d' ? 'home3d' : 'vis-2'];
+        const extra = demo.tags.filter(tag => !named.includes(tag));
         const dialog = h(
             'dialog',
             { class: 'setup-dialog', 'aria-labelledby': 'setup-title' },
@@ -1411,6 +1432,7 @@
         if (demo && renderedDemoId !== demo.id) {
             state.liveGroup = liveGroup = null;
             state.pickerOpen = pickerOpen = false;
+            track('view', demo.id);
         }
         const site = `${config.brand.name}${config.brand.suffix}`;
         document.title = demo ? `${tr(demo.title)}: ${site}` : config.hero ? `${site}: ${tr(config.hero.title)}` : site;
@@ -1466,6 +1488,10 @@
     window.addEventListener('hashchange', onRouteChange);
     window.addEventListener('popstate', onRouteChange);
     document.addEventListener('click', event => {
+        const file = event.target.closest?.('a[download]');
+        if (file?.href.includes('/downloads/')) {
+            track('download', decodeURIComponent(file.href.split('/downloads/')[1].split(/[?#]/)[0]));
+        }
         const link = event.target.closest?.('a[data-route]');
         if (link && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
             event.preventDefault();
@@ -1484,6 +1510,7 @@
         })
         .then(data => {
             config = data;
+            track('open');
             lang = pickLanguage(config.defaultLanguage);
             let shown = false;
             const checks = checkAvailability().then(() => {
