@@ -1,8 +1,12 @@
 {
     "common": {
         "name": "demo-page",
-        "version": "0.1.16",
+        "version": "0.1.17",
         "news": {
+            "0.1.17": {
+                "en": "Statistics in the settings: page calls, visitors per day, live views and downloads per demo, counted without cookies through a web extension. The download dialog does not name the adapter web twice",
+                "de": "Statistik in den Einstellungen: Seitenaufrufe, Besucher pro Tag, Live-Ansichten und Downloads je Demo, gezählt ohne Cookies über eine Web-Erweiterung. Der Download-Dialog nennt den Adapter web nicht mehr doppelt"
+            },
             "0.1.16": {
                 "en": "Links with a label in descriptions and highlight tiles ([label](url)); four highlight tiles stand in one row or in two rows of two; wider page, title in two lines, download button beside the description, the dialog asks for vis-2 2.20.10",
                 "de": "Links mit Beschriftung in Beschreibungen und Kacheln der Startseite ([Text](URL)); vier Kacheln stehen in einer Reihe oder in zwei Reihen zu zwei; breitere Seite, Titel in zwei Zeilen, Download-Knopf neben der Beschreibung, der Dialog nennt vis-2 ab 2.20.10",
@@ -271,6 +275,7 @@
         "enabled": true,
         "loglevel": "info",
         "mode": "daemon",
+        "webExtension": "lib/stats-web.js",
         "type": "visualization",
         "compact": true,
         "singleton": true,
@@ -427,7 +432,8 @@
                 "labelEn": "Privacy policy",
                 "url": "https://www.iobroker.com/policy"
             }
-        ]
+        ],
+        "webInstance": "*"
     },
     "instanceObjects": [
         {

@@ -50,6 +50,11 @@ by web as `/aura/` and can be embedded.
 
 ## Changelog
 
+### 0.1.17 (2026-12-10)
+
+- (bluefox) Statistics in the settings: page calls, visitors per day, live views and downloads per demo. A web extension of the web adapter counts them without cookies; a visitor is a daily changing hash of address and browser, bots are left out. The tab "Statistics" in the instance settings shows the numbers.
+- (bluefox) The download dialog does not name the adapter web twice.
+
 ### 0.1.16 (2026-11-13)
 
 - (bluefox) A description or a highlight tile can carry a link with a label of its own: `[label](https://…)`; a plain web address still becomes a link. Four highlight tiles stand in one row or in two rows of two, never three and a single one.

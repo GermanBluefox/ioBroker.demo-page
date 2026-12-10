@@ -2,6 +2,7 @@
 const utils = require('@iobroker/adapter-core');
 const { getProjects, getViews, getVisualizations } = require('./lib/providers');
 const { buildPage } = require('./lib/page');
+const { Stats, STATS_DIR } = require('./lib/stats');
 
 const ADAPTER_NAME = 'demo-page';
 /** rw-r--r--: The page and its images are for everybody, also if new files are not readable by default */
@@ -17,6 +18,9 @@ class DemoPage extends utils.Adapter {
     constructor(options = {}) {
         super({ ...options, name: ADAPTER_NAME });
         this.rightsTimer = null;
+        this.stats = new Stats(this);
+        /** the description of the page as published, for the names in the statistics */
+        this.page = null;
         this.on('ready', () => this.onReady());
         this.on('message', message => this.onMessage(message));
         this.on('unload', callback => this.onUnload(callback));
@@ -24,8 +28,10 @@ class DemoPage extends utils.Adapter {
 
     async onReady() {
         // The instance restarts when its configuration is saved, so this also publishes every change
+        await this.stats.load();
         try {
             const page = await buildPage(this, this.config);
+            this.page = page;
             await this.writeFileAsync(this.namespace, 'config.json', JSON.stringify(page));
             const demos = page.sections.reduce((sum, section) => sum + section.demos.length, 0);
             this.log.info(`Published the page with ${demos} demo(s) in ${page.sections.length} section(s)`);
@@ -63,6 +69,10 @@ class DemoPage extends utils.Adapter {
         for (const entry of await this.readDirAsync(storage, directory)) {
             const name = directory ? `${directory}/${entry.file}` : entry.file;
             if (entry.isDir) {
+                // the statistics stay for the administrator
+                if (storage === this.namespace && name === STATS_DIR) {
+                    continue;
+                }
                 changed += await this.openDirectory(storage, name);
             } else if (entry.acl?.permissions !== PUBLIC_FILE_MODE) {
                 await this.chmodFileAsync(storage, name, { mode: PUBLIC_FILE_MODE });
@@ -74,6 +84,11 @@ class DemoPage extends utils.Adapter {
 
     /** @param {ioBroker.Message} message */
     async onMessage(message) {
+        if (message?.command === 'statsHits') {
+            // the counts of the web extension, see lib/stats-web.js
+            this.stats.add(message.message?.days);
+            return;
+        }
         if (!message?.callback) {
             return;
         }
@@ -90,6 +105,9 @@ class DemoPage extends utils.Adapter {
                 case 'getViews':
                     result = await getViews(this, data.type, data.project);
                     break;
+                case 'statsHtml':
+                    result = this.stats.report(this.page, await this.systemLanguage());
+                    break;
                 default:
                     this.log.warn(`Unknown command: ${message.command}`);
             }
@@ -99,16 +117,27 @@ class DemoPage extends utils.Adapter {
         this.sendTo(message.from, message.command, result, message.callback);
     }
 
+    /** The language of the admin, for the report */
+    async systemLanguage() {
+        try {
+            const obj = await this.getForeignObjectAsync('system.config');
+            return obj?.common?.language || 'en';
+        } catch {
+            return 'en';
+        }
+    }
+
     /** @param {() => void} callback */
     onUnload(callback) {
-        try {
-            if (this.rightsTimer) {
-                this.clearInterval(this.rightsTimer);
-                this.rightsTimer = null;
-            }
-        } finally {
-            callback();
+        if (this.rightsTimer) {
+            this.clearInterval(this.rightsTimer);
+            this.rightsTimer = null;
         }
+        // the counts of the last minute are not lost
+        this.stats
+            .flush()
+            .catch(error => this.log.warn(`Cannot save the statistics: ${error.message}`))
+            .finally(() => callback());
     }
 }
 
